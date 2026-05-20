@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>掌控之钥 · 十周年典藏 | imToken AI 钱包</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: #0A0C12;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+        /* 自定义毛玻璃效果 */
+        .glass-card {
+            background: rgba(18, 22, 35, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(66, 153, 225, 0.2);
+        }
+        .gradient-border {
+            background: linear-gradient(135deg, #2D3748, #1A202C);
+            border-radius: 2rem;
+        }
+        .tab-btn.active {
+            background: linear-gradient(95deg, #2c3e66, #1e2a4a);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        .tab-btn:not(.active) {
+            background: rgba(30, 34, 48, 0.6);
+            color: #9CA3AF;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .toast-pop {
+            animation: fadeInUp 0.3s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen pb-6">
+
+    <div class="max-w-md mx-auto px-4 pt-5 relative">
+        <!-- 头部 + 十周年标记 -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center text-2xl shadow-xl ring-2 ring-white/20">🔑</div>
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white to-blue-300 bg-clip-text text-transparent">掌控之钥</h1>
+                    <div class="flex items-center gap-2 text-[11px] text-gray-400 -mt-0.5">
+                        <span>imToken 10th · AI 自托管</span>
+                        <span class="w-1 h-1 bg-emerald-500 rounded-full"></span>
+                        <span class="text-emerald-400">十周年典藏</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="px-3 py-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs rounded-full font-mono backdrop-blur-sm">⚡ Sepolia</div>
+            </div>
+        </div>
+
+        <!-- 总资产卡片 + 地址 -->
+        <div class="wallet-card rounded-3xl p-5 mb-5 bg-gradient-to-br from-[#111827] to-[#0B1120] border border-gray-800 shadow-2xl">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-gray-400 text-xs tracking-wider">总资产 · 多链聚合</p>
+                    <p class="text-4xl font-black mt-1" id="totalBalanceValue">$0.00</p>
+                    <div class="flex gap-2 mt-1">
+                        <span class="text-emerald-400 text-sm font-medium bg-emerald-950/40 px-2 py-0.5 rounded-full">+3.2%</span>
+                        <span class="text-gray-500 text-xs flex items-center">实时模拟</span>
+                    </div>
+                </div>
+                <div class="bg-black/30 rounded-2xl px-3 py-2 backdrop-blur-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-xs font-mono text-gray-300">0x7aB9...fE3c</span>
+                        <button onclick="copyAddress()" class="text-gray-400 hover:text-white text-xs">📋</button>
+                    </div>
+                </div>
+            </div>
+            <!-- 快速操作行 -->
+            <div class="grid grid-cols-4 gap-2 mt-5">
+                <div class="bg-gray-800/60 rounded-2xl py-2 text-center text-sm hover:bg-gray-700 transition active:scale-95 cursor-pointer" onclick="alertDemo('转账演示可在AI操作中完成')">📤 转帐</div>
+                <div class="bg-gray-800/60 rounded-2xl py-2 text-center text-sm hover:bg-gray-700 transition active:scale-95 cursor-pointer" onclick="alertDemo('接收地址: 0x7aB9...fE3c')">📥 接收</div>
+                <div class="bg-gray-800/60 rounded-2xl py-2 text-center text-sm hover:bg-gray-700 transition active:scale-95 cursor-pointer" onclick="alertDemo('去中心化兑换模拟即将开放')">🔄 兑换</div>
+                <div class="bg-gray-800/60 rounded-2xl py-2 text-center text-sm hover:bg-gray-700 transition active:scale-95 cursor-pointer" onclick="alertDemo('十周年纪念NFT活动进行中')">🎁 活动</div>
+            </div>
+        </div>
+
+        <!-- 主标签栏 -->
+        <div class="grid grid-cols-3 gap-1.5 bg-gray-900/60 rounded-3xl p-1.5 mb-6 backdrop-blur-sm border border-gray-800">
+            <button onclick="switchTab(0)" id="tab0-btn" class="tab-btn py-3.5 rounded-2xl font-semibold text-sm transition-all active">🏦 资产</button>
+            <button onclick="switchTab(1)" id="tab1-btn" class="tab-btn py-3.5 rounded-2xl font-semibold text-sm transition-all">🤖 AI 管家</button>
+            <button onclick="switchTab(2)" id="tab2-btn" class="tab-btn py-3.5 rounded-2xl font-semibold text-sm transition-all">🛡️ 安全核心</button>
+        </div>
+
+        <!-- ========================= TAB 0 : 资产 ========================= -->
+        <div id="tab0" class="tab-content space-y-5">
+            <!-- 代币列表动态渲染区 -->
+            <div class="bg-gray-900/50 rounded-3xl p-1.5">
+                <div class="flex justify-between px-3 pt-2 pb-1 text-gray-400 text-xs">
+                    <span>资产</span>
+                    <span>余额 / 价值</span>
+                </div>
+                <div id="tokenListContainer" class="space-y-1"></div>
+            </div>
+            
+            <!-- NFT 画廊区域 (十周年珍藏) -->
+            <div>
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <h3 class="text-sm font-semibold text-gray-300">✨ 数字藏品 · 掌控印记</h3>
+                    <span class="text-[10px] text-gray-500" id="nftCount">0 项</span>
+                </div>
+                <div id="nftGallery" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- 最近活动动态列表 -->
+            <div class="bg-gray-900/30 rounded-3xl p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-sm font-medium">⏱️ 最近活动</span>
+                    <span class="text-[10px] text-gray-500">链上模拟</span>
+                </div>
+                <div id="recentActivityList" class="space-y-2 max-h-56 overflow-y-auto scrollbar-hide"></div>
+                <div id="emptyActivity" class="text-center text-gray-500 text-xs py-4">暂无交易记录，使用AI体验转账或铸造NFT</div>
+            </div>
+        </div>
+
+        <!-- ========================= TAB 1 : AI 操作 ========================= -->
+        <div id="tab1" class="tab-content hidden">
+            <div class="bg-gradient-to-b from-gray-900 to-gray-900/80 rounded-3xl p-5 border border-gray-800">
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="w-7 h-7 bg-blue-500/20 rounded-full flex items-center justify-center">🧠</div>
+                    <p class="font-bold text-lg">AI 意图引擎</p>
+                    <span class="text-[10px] bg-blue-950 px-2 py-0.5 rounded-full">GPT-4o 风格解析</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-3">用自然语言下达指令，AI 将解析并构建交易（模拟环境）</p>
+                <div class="bg-black/40 rounded-2xl p-3 mb-4 text-xs text-gray-300 space-y-1">
+                    <p>💡 试试这些指令：</p>
+                    <p class="font-mono">• “转 0.03 ETH 给 0xAbC...789”</p>
+                    <p class="font-mono">• “发送 25 USDC 到 0x3F2...dD4”</p>
+                    <p class="font-mono">• “铸造十周年纪念NFT，名为时空之钥”</p>
+                </div>
+                <textarea id="aiInput" rows="3" class="w-full bg-gray-800 border border-gray-700 rounded-2xl p-4 text-base resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500" placeholder="例如：转 0.1 ETH 给 0x8ba1f3..."></textarea>
+                <button onclick="executeAI()" class="mt-5 w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-4 rounded-2xl font-bold text-lg shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-2">✨ 解析并执行 AI 意图</button>
+                <div id="aiResult" class="mt-5"></div>
+            </div>
+        </div>
+
+        <!-- ========================= TAB 2 : 安全自托管 ========================= -->
+        <div id="tab2" class="tab-content hidden">
+            <div class="space-y-5">
+                <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-3xl p-5 backdrop-blur-sm">
+                    <p class="text-xl font-bold flex items-center gap-2">🔐 自管主权已激活</p>
+                    <p class="text-emerald-300 text-sm mt-1">私钥完全离线加密 · 不经任何服务器</p>
+                    <div class="mt-4 h-1.5 w-full bg-gray-700 rounded-full overflow-hidden"><div class="w-full h-full bg-emerald-500"></div></div>
+                    <p class="text-xs text-gray-400 mt-3">+ MPC 门限签名 · 硬件级安全模块 (模拟)</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-800/70 rounded-2xl p-4 text-center"><span class="text-2xl block">📦</span> Keystore 加密<br><span class="text-emerald-400 text-xs">AES-256 GCM</span></div>
+                    <div class="bg-gray-800/70 rounded-2xl p-4 text-center"><span class="text-2xl block">🛡️</span> 风险态势<br><span class="text-emerald-400 text-xs">钓鱼拦截 主动</span></div>
+                    <div class="bg-gray-800/70 rounded-2xl p-4 text-center col-span-2 flex justify-between items-center"><span>🔑 生物识别模拟</span><span class="text-xs bg-white/10 px-2 py-1 rounded-full">已启用 Face ID</span></div>
+                </div>
+                <div class="text-center text-[11px] text-gray-500 leading-tight p-3 bg-black/30 rounded-2xl">imToken 十周年 • 您始终掌握资产命脉。<br>所有操作均在本地模拟，无上链风险。</div>
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center text-[10px] text-gray-600 leading-relaxed border-t border-gray-800 pt-5">
+            🧪 模拟体验 · 展示 imToken 自托管与 AI 融合理念<br>
+            ⚠️ 请勿输入真实助记词或私钥 · 所有交易皆为前端演示
+        </div>
+    </div>
+
+    <script>
+        // ---------- 链上模拟数据模型 ----------
+        // 代币资产 (symbol, 名称, 余额, 单价, icon)
+        let tokens = [
+            { symbol: "ETH", name: "Ethereum", balance: 0.42, price: 2980, icon: "Ξ", color: "from-slate-400 to-gray-500" },
+            { symbol: "USDC", name: "USD Coin", balance: 128.56, price: 1, icon: "💲", color: "from-blue-500 to-cyan-400" },
+            { symbol: "IMX", name: "imToken X", balance: 380, price: 0.52, icon: "🔷", color: "from-indigo-500 to-purple-500" }
+        ];
+
+        // NFT 藏品列表 (id, name, image, 是否为十周年铸造)
+        let nfts = [
+            { id: "nft1", name: "时空密钥 · 初代", image: "🗝️", type: "genesis" },
+            { id: "nft2", name: "九周年·星环", image: "🌌", type: "legacy" }
+        ];
+
+        // 交易记录 (hash模拟, 描述, 时间, 影响金额)
+        let transactions = [
+            { id: "tx1", desc: "领取测试网ETH", amount: "+0.1 ETH", timestamp: "10分钟前", type: "receive" },
+            { id: "tx2", desc: "质押 imX 赚取收益", amount: "+12 IMX", timestamp: "2小时前", type: "stake" }
+        ];
+
+        // 辅助函数: 更新总资产 & 渲染整个界面
+        function calculateTotalAssets() {
+            let total = 0;
+            tokens.forEach(t => { total += t.balance * t.price; });
+            return total.toFixed(2);
+        }
+
+        function updateTotalUI() {
+            const totalVal = calculateTotalAssets();
+            document.getElementById("totalBalanceValue").innerText = `$${parseFloat(totalVal).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+        }
+
+        // 渲染代币列表
+        function renderTokens() {
+            const container = document.getElementById("tokenListContainer");
+            if (!container) return;
+            container.innerHTML = tokens.map(t => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-800/40 hover:bg-gray-800/70 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br ${t.color} rounded-xl flex items-center justify-center text-xl font-bold shadow-md">${t.icon}</div>
+                        <div>
+                            <p class="font-semibold">${t.name}</p>
+                            <p class="text-xs text-gray-400">${t.balance.toFixed(4)} ${t.symbol}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium">$${(t.balance * t.price).toLocaleString(undefined, {minimumFractionDigits:2})}</p>
+                        <p class="text-emerald-400 text-xs">≈ ${t.balance} ${t.symbol}</p>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // 渲染NFT画廊
+        function renderNFTs() {
+            const gallery = document.getElementById("nftGallery");
+            const nftCountSpan = document.getElementById("nftCount");
+            if (!gallery) return;
+            if (nfts.length === 0) {
+                gallery.innerHTML = `<div class="col-span-2 text-center py-6 bg-gray-800/30 rounded-2xl text-gray-500 text-sm">✨ 尚未持有NFT，试试AI铸造十周年纪念品</div>`;
+                if (nftCountSpan) nftCountSpan.innerText = `0 项`;
+                return;
+            }
+            gallery.innerHTML = nfts.map(n => `
+                <div class="bg-gray-800/60 rounded-2xl p-3 text-center border border-gray-700 backdrop-blur-sm">
+                    <div class="text-5xl mb-2">${n.image}</div>
+                    <p class="font-medium text-sm">${n.name}</p>
+                    <p class="text-[10px] text-gray-400 mt-1">十周年典藏</p>
+                </div>
+            `).join("");
+            if (nftCountSpan) nftCountSpan.innerText = `${nfts.length} 项`;
+        }
+
+        // 渲染最近活动
+        function renderActivities() {
+            const container = document.getElementById("recentActivityList");
+            const emptyDiv = document.getElementById("emptyActivity");
+            if (!container) return;
+            if (transactions.length === 0) {
+                if (emptyDiv) emptyDiv.style.display = "block";
+                container.innerHTML = "";
+                return;
+            }
+            if (emptyDiv) emptyDiv.style.display = "none";
+            container.innerHTML = transactions.slice().reverse().map(tx => `
+                <div class="flex justify-between items-center p-2.5 border-b border-gray-800 last:border-0">
+                    <div class="flex gap-3 items-center">
+                        <span class="text-lg">${tx.type === 'send' ? '📤' : (tx.type === 'receive' ? '📥' : '⚡')}</span>
+                        <div>
+                            <p class="text-sm font-medium">${tx.desc}</p>
+                            <p class="text-[10px] text-gray-500">${tx.timestamp}</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-mono ${tx.amount.includes('+') ? 'text-emerald-400' : 'text-rose-400'}">${tx.amount}</span>
+                </div>
+            `).join("");
+        }
+
+        // 全局刷新UI (数据变更后调用)
+        function refreshAllUI() {
+            renderTokens();
+            renderNFTs();
+            renderActivities();
+            updateTotalUI();
+        }
+
+        // 添加交易记录
+        function addTransaction(desc, amount, type = 'send') {
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+            transactions.unshift({ id: Date.now().toString(), desc, amount, timestamp: timeStr, type });
+            // 限制最多保留10条
+            if (transactions.length > 12) transactions.pop();
+            renderActivities();
+        }
+
+        // ---------- AI 意图解析引擎（模拟 NLP）----------
+        function parseIntent(inputText) {
+            const text = inputText.toLowerCase().trim();
+            // 1. 转账模式: 转/发送/send xx ETH/USDC 给/到 0x....
+            const transferRegex = /(?:转|发送|send|transfer)\s+([0-9.]+)\s+([a-zA-Z]{2,6})\s+(?:给|到|to)\s+(0x[a-fA-F0-9]{6,40})/i;
+            const match = text.match(transferRegex);
+            if (match) {
+                let amount = parseFloat(match[1]);
+                let symbol = match[2].toUpperCase();
+                let toAddress = match[3];
+                if (isNaN(amount) || amount <= 0) return { type: "error", msg: "金额无效" };
+                const token = tokens.find(t => t.symbol === symbol);
+                if (!token) return { type: "error", msg: `暂不支持 ${symbol} 转账，目前支持 ETH / USDC` };
+                return { type: "transfer", symbol, amount, toAddress, token };
+            }
+            
+            // 2. 铸造NFT意图 (十周年纪念品)
+            if (text.includes("铸造") && (text.includes("nft") || text.includes("纪念") || text.includes("十周年"))) {
+                let nftName = "十周年·掌控徽章";
+                if (text.includes("时空之钥")) nftName = "时空之钥 · 十周年";
+                if (text.includes("创世")) nftName = "创世·密钥之心";
+                return { type: "mintNft", nftName, image: text.includes("时空") ? "🔮" : "🎖️" };
+            }
+            
+            return { type: "unknown", msg: "无法识别指令，试试「转 0.01 ETH 给 0x123...」或「铸造十周年纪念NFT」" };
+        }
+
+        // 执行转账逻辑 (修改余额 + 记录)
+        function performTransfer(symbol, amount, toAddress, tokenObj) {
+            // 检查余额
+            if (tokenObj.balance < amount) {
+                return { success: false, msg: `${symbol} 余额不足，当前余额: ${tokenObj.balance.toFixed(4)} ${symbol}` };
+            }
+            // 扣除余额
+            tokenObj.balance -= amount;
+            // 添加交易记录
+            const shortAddr = toAddress.length > 10 ? toAddress.slice(0,6)+"..."+toAddress.slice(-4) : toAddress;
+            addTransaction(`转出 ${amount} ${symbol} 至 ${shortAddr}`, `-${amount} ${symbol}`, "send");
+            refreshAllUI();
+            return { success: true, msg: `✅ 成功转出 ${amount} ${symbol} 到地址 ${shortAddr} (模拟链上签名已完成)` };
+        }
+
+        // 铸造NFT
+        function performMint(nftName, imageEmoji = "🎖️") {
+            const newNft = {
+                id: "nft_" + Date.now(),
+                name: nftName,
+                image: imageEmoji,
+                type: "minted"
+            };
+            nfts.push(newNft);
+            addTransaction(`铸造NFT「${nftName}」`, "+ 1 NFT", "receive");
+            refreshAllUI();
+            return { success: true, msg: `✨ 成功铸造「${nftName}」，已收录至资产画廊！` };
+        }
+
+        // AI主执行入口：解析 + 显示确认卡
+        function executeAI() {
+            const input = document.getElementById("aiInput").value.trim();
+            const resultDiv = document.getElementById("aiResult");
+            if (!input) {
+                resultDiv.innerHTML = `<div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 text-center text-rose-300 text-sm">⚠️ 请输入你想让AI执行的链上操作</div>`;
+                return;
+            }
+            const intent = parseIntent(input);
+            if (intent.type === "error") {
+                resultDiv.innerHTML = `<div class="bg-rose-500/10 rounded-2xl p-4 text-rose-300 text-sm">❌ ${intent.msg}</div>`;
+                return;
+            }
+            if (intent.type === "unknown") {
+                resultDiv.innerHTML = `<div class="bg-yellow-500/10 rounded-2xl p-4 text-yellow-300 text-sm">🤔 ${intent.msg}<br>💡 例如: "转 0.02 ETH 给 0x8ba1f3e4" 或 "铸造十周年纪念NFT"</div>`;
+                return;
+            }
+            
+            // 展示确认卡片
+            if (intent.type === "transfer") {
+                const { symbol, amount, toAddress, token } = intent;
+                resultDiv.innerHTML = `
+                    <div class="bg-gray-800 rounded-2xl p-5 mt-2 border border-blue-500/40">
+                        <p class="text-blue-400 font-bold flex items-center gap-2">🤖 AI 解析结果：转账交易</p>
+                        <div class="mt-3 space-y-2 text-sm">
+                            <div class="flex justify-between"><span>代币：</span><span class="font-mono">${symbol}</span></div>
+                            <div class="flex justify-between"><span>金额：</span><span class="font-bold">${amount} ${symbol}</span></div>
+                            <div class="flex justify-between"><span>接收地址：</span><span class="text-xs break-all">${toAddress}</span></div>
+                            <div class="flex justify-between"><span>网络费用：</span><span class="text-gray-400">~0.0005 ETH (模拟)</span></div>
+                        </div>
+                        <button onclick="confirmTransfer('${symbol}', ${amount}, '${toAddress.replace(/'/g, "\\'")}')" class="mt-5 w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl font-semibold shadow-lg active:scale-95 transition">✍️ 确认签名并发送交易</button>
+                        <p class="text-[10px] text-gray-500 text-center mt-3">🔐 私钥本地签名 · 完全自托管模拟</p>
+                    </div>
+                `;
+            } 
+            else if (intent.type === "mintNft") {
+                const { nftName, image } = intent;
+                resultDiv.innerHTML = `
+                    <div class="bg-gray-800 rounded-2xl p-5 mt-2 border border-purple-500/40">
+                        <p class="text-purple-400 font-bold flex items-center gap-2">🎨 AI 创意：铸造数字藏品</p>
+                        <div class="mt-3 space-y-2 text-sm">
+                            <div class="flex justify-between"><span>藏品名称：</span><span class="font-medium">${nftName}</span></div>
+                            <div class="flex justify-between"><span>链：</span><span>imToken 十周年纪念链 (模拟)</span></div>
+                            <div class="flex justify-between"><span>铸造价格：</span><span class="text-emerald-400">免费 · 活动专属</span></div>
+                        </div>
+                        <button onclick="confirmMint('${nftName.replace(/'/g, "\\'")}', '${image}')" class="mt-5 w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl font-semibold shadow-lg active:scale-95 transition">✨ 确认铸造并上链 (模拟)</button>
+                    </div>
+                `;
+            }
+        }
+
+        // 全局确认回调
+        window.confirmTransfer = function(symbol, amount, toAddress) {
+            const token = tokens.find(t => t.symbol === symbol);
+            if (!token) {
+                showToast("error", "代币不支持");
+                document.getElementById("aiResult").innerHTML = `<div class="bg-rose-500/10 rounded-2xl p-4 text-rose-300">❌ 代币不存在</div>`;
+                return;
+            }
+            const result = performTransfer(symbol, amount, toAddress, token);
+            if (result.success) {
+                showToast("success", result.msg);
+                document.getElementById("aiResult").innerHTML = `<div class="bg-emerald-500/20 rounded-2xl p-5 text-center"><span class="text-emerald-300 text-lg">✅ 交易已广播</span><p class="text-xs mt-2">哈希: 0x${Math.random().toString(36).substring(2,10)}...${Math.random().toString(36).substring(2,6)} (模拟)</p></div>`;
+                // 如果当前不在资产页，不用切换，但是数据已刷新
+                setTimeout(() => {
+                    refreshAllUI();
+                }, 100);
+            } else {
+                showToast("error", result.msg);
+                document.getElementById("aiResult").innerHTML = `<div class="bg-rose-500/20 rounded-2xl p-4 text-rose-200">⚠️ ${result.msg}</div>`;
+            }
+        };
+        
+        window.confirmMint = function(nftName, imageEmoji) {
+            const res = performMint(nftName, imageEmoji || "🎖️");
+            if (res.success) {
+                showToast("success", res.msg);
+                document.getElementById("aiResult").innerHTML = `<div class="bg-purple-500/20 rounded-2xl p-5 text-center"><span class="text-purple-300 text-lg">🏆 藏品已铸造</span><p class="text-xs">可在「资产」- NFT画廊查看</p></div>`;
+                refreshAllUI();
+            } else {
+                showToast("error", "铸造失败");
+            }
+        };
+
+        // 简易toast
+        function showToast(type, message) {
+            let toastDiv = document.createElement("div");
+            toastDiv.className = `fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-medium backdrop-blur-lg toast-pop ${type === 'success' ? 'bg-emerald-900/80 text-emerald-200 border border-emerald-500' : 'bg-rose-900/80 text-rose-200 border border-rose-500'}`;
+            toastDiv.innerText = message;
+            document.body.appendChild(toastDiv);
+            setTimeout(() => { toastDiv.remove(); }, 2500);
+        }
+        window.alertDemo = (msg) => showToast("info", msg);
+        window.copyAddress = () => {
+            navigator.clipboard.writeText("0x7aB9eF23cDf3Ea1cA8dDeF3bC1a2Ef9d8c4b5a6");
+            showToast("success", "地址已复制 (演示地址)");
+        };
+
+        // 标签页切换
+        function switchTab(n) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab' + n).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+                if (i === n) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+        
+        // 初始化渲染
+        refreshAllUI();
+        // 默认激活资产页
+        switchTab(0);
+    </script>
+</body>
+</html>
